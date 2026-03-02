@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Centsible Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<script>
+    setTimeout(() => { 
+        const msg = document.getElementById("flash-msg"); 
+        if(msg) msg.style.display = "none"; 
+    }, 3000);
+</script>
+<body>
+<div class="container">
+
+<h3 id="greeting">Centsible Dashboard</h3>
+<h1 id="greeting">Centsible Dashboard</h1>
+
+<script>
+    const hour = new Date().getHours();
+    if(hour < 12) document.getElementById("greeting").innerText = "Good Morning ☀️";
+    else if(hour < 18) document.getElementById("greeting").innerText = "Good Afternoon 🌤️";
+    else document.getElementById("greeting").innerText = "Good Evening 🌙";
+</script>
+
+<hr>
+
+<div class="card">
+<h2>Financial Summary</h2>
+
+<p><strong>Total Income:</strong> ₹ {{ summary.total_income }}</p>
+<p><strong>Total Expense:</strong> ₹ {{ summary.total_expense }}</p>
+<p><strong>Balance:</strong> ₹ {{ summary.balance }}</p>
+
+<hr>
+</div>
+
+<hr>
+
+<div class="card">
+<h2>Visual Insights</h2>
+
+<h3>Expense Distribution</h3>
+<img src="{{ url_for('static', filename='images/pie_chart.png') }}" width="400">
+
+<h3>Monthly Expense Trend</h3>
+<img src="{{ url_for('static', filename='images/bar_chart.png') }}" width="500">
+</div>
+
+<hr>
+
+<div class="card">
+<h3>Expense by Category</h3>
+<ul>
+    {% for category, amount in summary.category_summary.items() %}
+        <li>{{ category }} : ₹ {{ amount }}</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<a href="{{ url_for('main.addTransaction') }}">Add Transaction</a>
+</div>
+
+<hr>
+
+<div class="card">
+<h2>All Transactions</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>ID</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Date</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for t in transactions %}
+    <tr>
+        <td>{{ t[0] }}</td>
+        <td>{{ t[1] }}</td>
+        <td>{{ t[2] }}</td>
+        <td>{{ t[3] }}</td>
+        <td>{{ t[4] }}</td>
+        <td>{{ t[5] }}</td>
+        <td>
+            <a href="{{ url_for('main.editTransaction', id=t[0]) }}">Edit</a>
+            |
+            <a href="{{ url_for('main.delete_transaction', id=t[0]) }}"
+               onclick="return confirm('Are you sure you want to delete this transaction?')">
+               Delete
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+</div>
+</div>
+</body>
+</html>

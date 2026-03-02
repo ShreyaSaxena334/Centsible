@@ -1,0 +1,47 @@
+def generate_charts():
+    cur = mysql.connection.cursor()
+
+    cur.execute("""
+        SELECT t.amount, c.name, c.type, t.date
+        FROM transactions t
+        JOIN categories c ON t.category_id = c.id
+    """)
+
+    data = cur.fetchall()
+    cur.close()
+
+    if not data:
+        return
+
+    df = pd.DataFrame(data, columns=["amount", "category", "type", "date"])
+    df["date"] = pd.to_datetime(df["date"])
+
+    
+    expense_df = df[df["type"] == "expense"]
+
+    if not expense_df.empty:
+        category_sum = expense_df.groupby("category")["amount"].sum()
+
+        plt.figure()
+        category_sum.plot.pie(autopct='%1.1f%%')
+        plt.title("Expense Distribution")
+        plt.ylabel("")
+
+        plt.savefig("app/static/images/pie_chart.png")
+        plt.close()
+
+    monthly_expense = (
+        expense_df
+        .groupby(expense_df["date"].dt.to_period("M"))["amount"]
+        .sum()
+    )
+
+    if not monthly_expense.empty:
+        plt.figure()
+        monthly_expense.plot(kind="bar")
+        plt.title("Monthly Expense")
+        plt.xlabel("Month")
+        plt.ylabel("Amount")
+
+        plt.savefig("app/static/images/bar_chart.png")
+        plt.close() 
